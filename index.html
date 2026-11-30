@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8f171b">
+  <title>Adventní kalendář</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --wine: #8f171b;
+      --deep-wine: #681115;
+      --cream: #fff5ea;
+      --paper: #fffdf9;
+      --green: #205337;
+      --ink: #241512;
+      --muted: #78645c;
+      --gold: #e4bd7b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(14px, 3.5vw, 42px);
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(191,31,26,.8), transparent 43%),
+        linear-gradient(145deg, #8e0d0a, #a81612 52%, #790d12);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    .snow {
+      position: fixed;
+      z-index: 3;
+      top: -12px;
+      left: var(--left);
+      color: rgba(255,255,255,.72);
+      font-size: var(--size);
+      pointer-events: none;
+      animation: snowfall var(--duration) linear var(--delay) infinite;
+    }
+
+    @keyframes snowfall {
+      to { transform: translate3d(var(--drift), 110vh, 0) rotate(260deg); }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1220px, 100%);
+      min-height: min(850px, calc(100vh - 56px));
+      margin: 0 auto;
+      padding: clamp(28px, 4vw, 48px);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 34px;
+      background:
+        radial-gradient(ellipse at 12% 92%, rgba(215,173,114,.11), transparent 27%),
+        var(--cream);
+      box-shadow: 0 25px 80px rgba(45, 0, 0, .34);
+    }
+
+    header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 48px;
+      margin-bottom: clamp(32px, 4vw, 52px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--wine);
+      font-family: Georgia, serif;
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+
+    .brand-mark { color: var(--green); font-size: 1.3rem; }
+
+    .countdown {
+      display: grid;
+      gap: 3px;
+      justify-items: center;
+      min-width: 154px;
+      padding: 7px 13px 8px;
+      border: 1px solid rgba(143,23,27,.62);
+      border-radius: 12px;
+      color: var(--deep-wine);
+      background: rgba(255,255,255,.25);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    header .countdown {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .countdown-label {
+      font-size: .63rem;
+      letter-spacing: .02em;
+    }
+
+    .countdown time {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .07em;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(270px, .78fr) minmax(0, 1.45fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 66px);
+    }
+
+    .intro { min-width: 0; padding-bottom: 8px; }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 500px;
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: clamp(3.2rem, 5.8vw, 5.2rem);
+      font-weight: 800;
+      letter-spacing: -.075em;
+      line-height: .92;
+    }
+
+    .intro-copy {
+      max-width: 330px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .love-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      color: var(--wine);
+      font-family: Georgia, serif;
+      font-size: .96rem;
+      font-style: italic;
+    }
+
+    .calendar-wrap { min-width: 0; }
+
+    .calendar-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 16px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .calendar-heading strong {
+      color: var(--ink);
+      font-family: Georgia, serif;
+      font-size: 1.08rem;
+    }
+
+    .holiday-scene {
+      display: block;
+      width: min(100%, 440px);
+      height: auto;
+      margin: 5px auto -12px;
+      overflow: visible;
+      filter: drop-shadow(0 10px 8px rgba(75, 38, 19, .13));
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: clamp(7px, 1vw, 12px);
+    }
+
+    .door {
+      position: relative;
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 12px;
+      color: #fffaf0;
+      background:
+        radial-gradient(circle at 20% 24%, rgba(255,255,255,.2) 0 1px, transparent 2px),
+        radial-gradient(circle at 76% 74%, rgba(255,255,255,.14) 0 1px, transparent 2px),
+        linear-gradient(145deg, #a9272b, #80191e);
+      background-size: 17px 17px, 23px 23px, auto;
+      box-shadow: 0 4px 9px rgba(66, 24, 16, .14), inset 0 0 0 1px rgba(255,255,255,.2);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .door:nth-child(3n + 2) {
+      background:
+        radial-gradient(circle at 20% 28%, rgba(255,255,255,.14) 0 1px, transparent 2px),
+        linear-gradient(145deg, #315e41, #1d4932);
+      background-size: 19px 19px, auto;
+    }
+
+    .door:nth-child(3n) {
+      background:
+        radial-gradient(circle at 20% 28%, rgba(255,255,255,.22) 0 1px, transparent 2px),
+        linear-gradient(145deg, #f0d1a6, #dfb989);
+      background-size: 18px 18px, auto;
+    }
+
+    .door:not(.is-open)::before,
+    .door:not(.is-open)::after {
+      position: absolute;
+      z-index: 1;
+      content: "";
+      pointer-events: none;
+    }
+
+    .door:not(.is-open)::before {
+      inset: 0 auto 0 50%;
+      width: 15%;
+      transform: translateX(-50%);
+      border-right: 1px solid rgba(255,255,255,.2);
+      border-left: 1px solid rgba(40,20,16,.12);
+      background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.32) 48%, rgba(0,0,0,.08));
+    }
+
+    .door:not(.is-open)::after {
+      inset: 50% 0 auto;
+      height: 15%;
+      transform: translateY(-50%);
+      border-top: 1px solid rgba(255,255,255,.22);
+      border-bottom: 1px solid rgba(40,20,16,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.31) 48%, rgba(0,0,0,.08));
+    }
+
+    .door:not(:disabled):hover {
+      z-index: 1;
+      transform: translateY(-4px) scale(1.035);
+      box-shadow: 0 10px 20px rgba(66, 24, 16, .22);
+    }
+
+    .door:focus-visible, .close:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .door-number {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      width: 46%;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.44);
+      border-radius: 50%;
+      background: rgba(31, 22, 16, .22);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: clamp(1.1rem, 2.4vw, 1.75rem);
+      font-weight: 800;
+      text-shadow: 0 2px 4px rgba(0,0,0,.16);
+    }
+
+    .door-symbol {
+      position: absolute;
+      z-index: 2;
+      right: 7px;
+      bottom: 6px;
+      color: rgba(255,255,255,.6);
+      font-size: clamp(.55rem, 1.3vw, .85rem);
+      line-height: 1;
+      text-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+
+    .door:nth-child(3n) .door-symbol { color: rgba(255,255,255,.65); }
+
+    .door-bow {
+      position: absolute;
+      z-index: 2;
+      top: 5%;
+      left: 50%;
+      width: 38%;
+      height: 23%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .door-bow::before,
+    .door-bow::after {
+      position: absolute;
+      top: 0;
+      width: 48%;
+      height: 66%;
+      border: 2px solid rgba(255,255,255,.55);
+      border-radius: 70% 70% 24% 70%;
+      background: rgba(255,255,255,.22);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,.24);
+      content: "";
+    }
+
+    .door-bow::before {
+      left: 2%;
+      transform: rotate(24deg);
+    }
+
+    .door-bow::after {
+      right: 2%;
+      transform: scaleX(-1) rotate(24deg);
+    }
+
+    .door.is-open {
+      background: #e8dccb;
+      box-shadow: 0 5px 14px rgba(66, 24, 16, .18), inset 0 0 0 2px rgba(255,255,255,.8);
+    }
+
+    .door.is-open::before, .door.is-open::after { display: none; }
+
+    .door-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .35s ease;
+    }
+
+    .door.is-open:hover .door-photo { transform: scale(1.07); }
+
+    .door.is-open .door-number {
+      position: absolute;
+      z-index: 2;
+      right: 6px;
+      bottom: 5px;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      aspect-ratio: auto;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 50%;
+      color: white;
+      background: rgba(49, 30, 22, .58);
+      font-family: "Trebuchet MS", sans-serif;
+      font-size: .78rem;
+    }
+
+    .door.is-open .door-symbol, .door.is-open .door-bow { display: none; }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 17px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #eadfd1;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), #72936d);
+      transition: width .3s ease;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 5;
+      bottom: 24px;
+      left: 50%;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 14px 20px;
+      transform: translate(-50%, 20px);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 14px;
+      color: #fff9ef;
+      background: #351d1b;
+      box-shadow: 0 12px 30px rgba(0,0,0,.2);
+      font-size: .92rem;
+      line-height: 1.5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    dialog {
+      width: min(900px, calc(100% - 28px));
+      max-width: none;
+      max-height: 90vh;
+      padding: 12px;
+      overflow: visible;
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 24px 80px rgba(0,0,0,.45);
+    }
+
+    dialog::backdrop { background: rgba(32, 13, 12, .78); backdrop-filter: blur(4px); }
+
+    .lightbox-image {
+      display: block;
+      width: 100%;
+      max-height: calc(90vh - 78px);
+      border-radius: 10px;
+      object-fit: contain;
+      background: #f0e5d7;
+    }
+
+    .lightbox-note {
+      max-width: 720px;
+      margin: 8px auto 10px;
+      padding: 14px 18px;
+      border: 1px solid rgba(143,23,27,.12);
+      border-radius: 12px;
+      color: var(--muted);
+      background: #fff8ed;
+      text-align: center;
+      font-size: .98rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .close {
+      position: absolute;
+      top: -13px;
+      right: -13px;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 2px solid var(--cream);
+      border-radius: 50%;
+      color: white;
+      background: var(--wine);
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    footer {
+      position: relative;
+      margin-top: clamp(34px, 5vw, 62px);
+      padding-top: 16px;
+      border-top: 1px solid rgba(104,17,21,.12);
+      color: var(--muted);
+      font-size: .75rem;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      .page {
+        min-height: calc(100svh - 28px);
+        padding: clamp(20px, 5vw, 32px);
+        border-radius: 24px;
+      }
+      header { margin-bottom: 28px; }
+      main { grid-template-columns: 1fr; gap: 24px; }
+      .intro { text-align: center; }
+      .eyebrow { margin-bottom: 12px; font-size: .68rem; }
+      .intro-copy {
+        max-width: 370px;
+        margin: 16px auto 0;
+        font-size: .94rem;
+        line-height: 1.6;
+      }
+      h1 { margin: auto; font-size: clamp(2.65rem, 11vw, 4rem); }
+      .love-note { margin-top: 14px; font-size: .9rem; }
+      .holiday-scene { width: min(100%, 360px); margin: 9px auto -2px; }
+      .calendar-wrap { width: min(560px, 100%); margin: auto; }
+      .calendar-heading { align-items: center; margin-bottom: 13px; }
+      .calendar-heading strong { font-size: .98rem; }
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .door { border-radius: 13px; }
+      .door-number { font-size: clamp(1.15rem, 5vw, 1.55rem); }
+      .door.is-open .door-number { right: 6px; bottom: 6px; width: 25px; height: 25px; }
+      .door-symbol { right: 10px; bottom: 8px; }
+      .progress { gap: 9px; margin-top: 15px; }
+      footer { margin-top: 28px; }
+    }
+
+    @media (max-width: 390px) {
+      body { padding: 8px; }
+      .page { min-height: calc(100svh - 16px); padding: 20px 16px; border-radius: 21px; }
+      header { margin-bottom: 24px; }
+      .brand { gap: 7px; font-size: .94rem; }
+      .countdown { min-width: 139px; padding: 6px 9px 7px; }
+      .countdown-label { font-size: .56rem; }
+      .countdown time { font-size: .92rem; }
+      main { gap: 20px; }
+      .holiday-scene { width: min(100%, 340px); margin-top: 5px; }
+      .grid { gap: 8px; }
+      .door { border-radius: 11px; }
+      .calendar-heading { gap: 7px; font-size: .69rem; }
+      .calendar-heading strong { font-size: .88rem; }
+      .progress { font-size: .72rem; }
+      footer { margin-top: 25px; }
+    }
+
+    @media (max-width: 350px) {
+      .page { padding-right: 13px; padding-left: 13px; }
+      header { gap: 6px; }
+      .brand { font-size: .83rem; }
+      .countdown { min-width: 124px; padding: 5px 7px 6px; }
+      .countdown-label { font-size: .5rem; }
+      .countdown time { font-size: .84rem; }
+      .grid { gap: 6px; }
+      .calendar-heading strong { max-width: 145px; line-height: 1.15; }
+      .calendar-heading strong { font-size: .82rem; }
+      .calendar-heading { font-size: .64rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="snow" aria-hidden="true"></div>
+  <div class="page">
+    <header>
+      <div class="countdown">
+        <span class="countdown-label" id="countdown-label">Do dalšího okénka zbývá</span>
+        <time id="countdown" datetime="PT0S">--:--:--</time>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">Adventní<br>kalendář</h1>
+        <p class="intro-copy">Každý den jedna společná vzpomínka, otevři si nové okénko a vrať se ke chvílím, které mám nejraději.</p>
+        <div class="love-note"><span aria-hidden="true">♥</span> Těším se na každý další den s tebou</div>
+        <svg class="holiday-scene" viewBox="0 0 440 360" role="img" aria-label="Velký ozdobený vánoční stromeček s dárky pod ním">
+          <defs>
+            <linearGradient id="treeGreen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3c9651"/>
+              <stop offset=".48" stop-color="#176134"/>
+              <stop offset="1" stop-color="#0a4025"/>
+            </linearGradient>
+            <linearGradient id="giftRed" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f04b43"/>
+              <stop offset="1" stop-color="#ad161e"/>
+            </linearGradient>
+            <linearGradient id="giftGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f8d994"/>
+              <stop offset="1" stop-color="#d49a46"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="220" cy="342" rx="190" ry="12" fill="#d9c6ae" opacity=".48"/>
+          <path d="M199 289h42v52h-42z" rx="5" fill="#71462b"/>
+          <path d="M220 25 205 48 216 48 194 83 208 81 173 132 190 128 148 186 173 178 112 251 190 237 152 294 288 294 250 237 328 251 267 178 292 186 250 128 267 132 232 81 246 83 224 48 235 48Z" fill="url(#treeGreen)"/>
+          <path d="M220 36 208 51h9l-19 31 16-2-34 49 18-3-40 56 24-5-55 67 72-13-37 59h112l-37-59 72 13-55-67 24 5-40-56 18 3-34-49 16 2-19-31h9Z" fill="none" stroke="#76b568" stroke-width="3" opacity=".58"/>
+          <path d="M185 116q35 24 70 0M165 160q55 34 110 0M142 205q78 39 156 0M124 247q96 37 192 0" fill="none" stroke="#a9d17a" stroke-width="5" stroke-linecap="round" opacity=".76"/>
+          <path d="m220 8 5 12 13 1-10 8 4 13-12-7-11 7 3-13-10-8 13-1Z" fill="#edbd4f" stroke="#c58d2d" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="198" cy="102" r="7" fill="#f1c75f" stroke="#fff0bd" stroke-width="2"/>
+          <circle cx="239" cy="137" r="7" fill="#e54842" stroke="#ffd7bd" stroke-width="2"/>
+          <circle cx="201" cy="157" r="6" fill="#f5d875" stroke="#fff0bd" stroke-width="2"/>
+          <circle cx="254" cy="180" r="8" fill="#da4050" stroke="#ffd7bd" stroke-width="2"/>
+          <circle cx="174" cy="193" r="7" fill="#f1c75f" stroke="#fff0bd" stroke-width="2"/>
+          <circle cx="224" cy="207" r="7" fill="#e54842" stroke="#ffd7bd" stroke-width="2"/>
+          <circle cx="278" cy="220" r="7" fill="#f5d875" stroke="#fff0bd" stroke-width="2"/>
+          <circle cx="147" cy="232" r="6" fill="#da4050" stroke="#ffd7bd" stroke-width="2"/>
+          <circle cx="194" cy="244" r="8" fill="#f1c75f" stroke="#fff0bd" stroke-width="2"/>
+          <circle cx="242" cy="250" r="6" fill="#e54842" stroke="#ffd7bd" stroke-width="2"/>
+          <circle cx="294" cy="237" r="6" fill="#f5d875" stroke="#fff0bd" stroke-width="2"/>
+          <path d="M54 294h86v48H54z" fill="url(#giftRed)"/>
+          <path d="M90 294h14v48H90zM54 308h86v11H54z" fill="url(#giftGold)"/>
+          <path d="M88 294c-30-10-19-31-5-27 10 3 12 16 14 27Zm17 0c30-10 19-31 5-27-10 3-12 16-14 27Z" fill="none" stroke="#e0b14f" stroke-width="6" stroke-linecap="round"/>
+          <path d="M294 282h92v60h-92z" fill="#2d7850"/>
+          <path d="M332 282h15v60h-15zM294 300h92v12h-92z" fill="url(#giftGold)"/>
+          <path d="M330 282c-26-10-19-29-6-27 10 2 13 14 15 27Zm18 0c26-10 19-29 6-27-10 2-13 14-15 27Z" fill="none" stroke="#f3d37e" stroke-width="6" stroke-linecap="round"/>
+          <path d="M151 315h55v39h-55z" fill="#df3b36"/>
+          <path d="M173 315h12v39h-12zM151 327h55v9h-55z" fill="#fff0d3"/>
+          <path d="M171 315c-18-8-12-20-4-18 6 1 8 9 10 18Zm16 0c18-8 12-20 4-18-6 1-8 9-10 18Z" fill="none" stroke="#fff0d3" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="77" cy="72" r="3" fill="#d9b866"/>
+          <circle cx="359" cy="106" r="4" fill="#d9b866"/>
+          <path d="m81 111 3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1Z" fill="#e7c96d"/>
+          <path d="m359 164 3 7 7 1-6 4 2 7-6-4-6 4 2-7-6-4 7-1Z" fill="#e7c96d"/>
+        </svg>
+      </section>
+
+      <section class="calendar-wrap" aria-label="Adventní kalendář">
+        <div class="calendar-heading">
+          <strong>Naše společné vzpomínky</strong>
+        </div>
+        <div class="grid" id="calendar" aria-label="24 adventních okének"></div>
+        <div class="progress" aria-live="polite">
+          <span id="progress-label">Otevřeno 0 z 24</span>
+          <div class="progress-track" role="progressbar" aria-label="Počet otevřených okének" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span aria-hidden="true">♥</span>
+        </div>
+      </section>
+    </main>
+
+    <footer></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="lightbox" aria-label="Fotografie ze vzpomínky">
+    <button class="close" type="button" aria-label="Zavřít fotografii">×</button>
+    <img class="lightbox-image" id="lightbox-image" alt="">
+    <p class="lightbox-note" id="lightbox-note"></p>
+  </dialog>
+
+  <script>
+    (() => {
+      const now = new Date();
+      const year = now.getMonth() === 11 && now.getDate() > 24
+        ? now.getFullYear() + 1
+        : now.getMonth() < 10
+          ? now.getFullYear() + 1
+          : now.getFullYear();
+      const calendar = document.getElementById("calendar");
+      const countdownLabel = document.getElementById("countdown-label");
+      const countdown = document.getElementById("countdown");
+      const progressLabel = document.getElementById("progress-label");
+      const progressFill = document.getElementById("progress-fill");
+      const progressTrack = document.querySelector(".progress-track");
+      const toast = document.getElementById("toast");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImage = document.getElementById("lightbox-image");
+      const lightboxNote = document.getElementById("lightbox-note");
+      const photoFiles = Array.from({ length: 24 }, (_, index) => {
+        const day = index + 1;
+        const filename = `obrazek${day}.jpeg`;
+        return `ema/${filename}`;
+      });
+      const photoCaptions = [
+        "Tohle je 24 dní, každý den jedno malé okénko. Je v nich naše společné půl roku: vzpomínky, vtípky i věci, které jsem ti ještě neřekl.",
+        "Na tobě je toho tolik, co mám rád – od tvých krásných vlasů a očí až po to, jaká celkově jsi. Moc miluji naše mazlení a objetí a celkově ten fyzický kontakt s tebou, který mi dává strašně moc. Obdivuju na tobě také to, jak moc se zajímáš o ostatní. Je toho spousta dalšího, co na tobě zbožňuju, ale všechno by se sem ani vešlo.",
+        "Na téhle fotce je moje rodina, a i když tu tu tvoji teď nemám vyfocenou, nosím ji v srdci. Moje rodina tě úplně zbožňuje a přijala tě tak přirozeně, jako bys tu byla odjakživa. A stejné to bylo i na té tvojí straně – tvoji rodiče, babička, děda, sestra, bratranci i sestřenice mě přijali s otevřenou náručí. Všichni mě zvali na obědy, na snídaně a do všeho mě zapojovali. Víš, jsi to ty, kvůli které se takhle všude cítím jako doma. 💙",
+        "Když jsem s tebou, čas jako by úplně ztratil smysl. Strašně rychle to utíká, protože každá chvíle strávená s tebou je tak moc fajn, že bych ji chtěl pokaždé natáhnout na mnohem déle. ⏳",
+        "Když jsi byla s rodinou na dovolené v Egyptě, bylo to hned na začátku a mně se zdálo, že čas bez tebe utíká neuvěřitelně pomalu. Pamatuju si naše večerní videohovory – sice jsem věděl, že si to tam užíváš a máš super dovolenou, ale já jsem se nemohl dočkat, až konečně zase přijedeš zpátky. 🥰",
+        "Naše začátky v tanečních a první společné kroky na parketu. Právě tam mi došlo, že ty kroky se neučíme jen pro tanec, ale tak nějak i do života – a že s tebou mě bude bavit naprosto cokoliv, co spolu budeme dělat. 😄",
+        "Modré šaty, srdíčko na krku a tanec. Půlkolona byla dalším velkým krokem z našich tanečních a já jsem si tě v nich zamiloval ještě víc. Modrou barvu máš prostě nejradši a sluší ti ze všech nejvíc. 😊",
+        "Když se takhle dívám kolem sebe, dochází mi, že už si svůj život bez tebe vůbec nedokážu představit. Zapadla jsi do něj tak přirozeně, jako bys tu byla odjakživa. Mít tě po boku je to nejlepší, co mě v životě potkalo.",
+        "Moc se mi na tobě líbí, jak si umíš poradit s dětmi a jakou s nimi máš trpělivost. Když tě takhle sleduju, čím dál víc vím, že pro mě nejsi jen přítelkyně, ale někdo, s kým chci počítat do budoucna.😊",
+        "Vždycky najdeš způsob, jak mi pokazit i vážně míněnou fotku. 😄 Ale právě proto je to jedna z mých úplně nejoblíbenějších – protože s tebou není nuda a miluju každou vteřinu s tebou.",
+        "Vzpomínám na náš závěrečný ples – můj kamarád Dan a bratr Vašek seděli kus od nás, ty jsi za nimi došla, přitáhla je k nám a najednou jsme tančili všichni spolu. Jsem ti za to hrozně moc vděčný, a i když jsem ti to tenkrát nestihl pořádně říct... děkuju za ten večer. A i když jsme tehdy v té soutěži nevyhráli, podle ostatních jsme tančili skvěle, takže jsme pro mě byli takoví tajní neoficiální vítězové. S tebou je prostě každá chvíle nejlepší.",
+        "Přes 50 kilometrů na kole, jen abych tě na chvíli viděl a pozdravil, a pak zase zpátky. Ty jsi tehdy dělala v kuchyni na brigádě dva týdny a mně to připadalo strašně dlouho. Bylo to jedno z mých nejoblíbenějších dobrodružství. Bavila mě celá ta cesta, protože na jejím konci jsi byla ty.",
+        "Naše první pusa. Ten večer a ten okamžik si pamatuju dodnes, každou vteřinu. Kdybych mohl zastavit čas, bylo by to právě tohle. Je to moment, do kterého bych se vracel.💙",
+        "Květináč s třemi květy jsem ti dal k našemu tříměsíčnímu výročí. Tři měsíce, tři kytičky. Nevyvadnou a ty je můžeš mít na stole celý rok... a kdoví, třeba má i tenhle květináč nějaké to skryté srdce.",
+        "Máme narozeniny oba ve stejný den a já jsem o 13 minut starší.😂 Dřív jsem vlastně žádnou oblíbenou kytku neměl... ale od té doby, co vím, že ty miluješ lilie, je to jasné. A díky tobě to byly jedny z nejlepších narozenin, jaké jsem kdy zažil.",
+        "Srdíčka v kakau byl můj nápad a pořád nechápu, jak mě napadl. Nebyla všechna stejná, ale všechna byla pro tebe. A prý to taťka stihl sníst skoro celou půlku! No nic...(hlavně že všem chutnalo😂) ale pro tebe jsem prostě schopný se naučit cokoliv a zvládnu jakýkoliv recept.",
+        "Malé překvapení.😊 Chtěl jsem ti dát něco, co sedí k tobě: ráda nosíš stříbro, tvoje oblíbená barva je modrá a srdíčko je pro nás dva. Na tanečních ti slušel nejvíc ze všech. 💙",
+        "Dárek z půlkolony od tebe. Jmenuje se Bobby(prostě proč ne😂) – vlastně po mně😂(bobi). A od té doby se mnou spí v posteli každou noc a hlídá mi sny, když nemůžeš být zrovna se mnou. 🧸💙",
+        "Aby ti v zimě nebyla zima...😂 Sice u toho možná vypadám divoce, ale v přírodě a v divočině mi to vždycky parádně dobije baterky. Na manuální práce jsem zvyklý a pro tebe udělám cokoliv – stačí jen říct. Vzpomeneš si ještě na to místo, kde jsme měli roztaženou tu hamaku? ",
+        "Už je to půl roku(ano UŽ, taky nechpu jak to tak uběhlo), co jsme spolu (20. 6. – 20. 12.). Když se podívám na tu modrou lilii z drátků, kterou jsem předtím piplal skoro týden, a vidím ji u tebe na poličce, hned si na to vzpomenu. Modrá je tvoje barva a tahle kytka aspoň neuvadne – stejně jako to, co máme spolu. Děkuji za tenhle půlrok, moc pro mě znamenáš. 💙✨",
+        "I v prosinci potřebuju ty nejostřejší sluneční brýle, aby mě tvoje krása úplně neoslepila.😜 A taky je to už docela tragédie, fotky mi pomalu docházejí – budeme se muset víc fotit! Každopádně jsem hrozně rád, že sis vybrala zrovna mě.💙",
+        "Tyčinky, hořčík, arašídové máslo, Lego a Raffaello. Žádná kytice, ale přesně ta, kterou jsem chtěl. Nikdo mě nezná tak, jak ty.💙",
+        "Když se tak zpětně dívám na tuhle fotku, až teď mi dochází, jak moc jsem nefotogenický.😂 Když se podívám na vás tři, vypadáte úplně skvěle... a já tam vedle stojím fakt jako prkno. Ale i tak je to moje oblíbená vzpomínka.",
+        "A jsme u konce. Když jsem přemýšlel nad tímhle posledním okénkem a vybíral fotku, tahle slavobána mi hned padla do oka. Není to ale konec – naopak. Symbolizuje pro mě vstup do něčeho nového, do další kapitoly, kterou píšeme spolu. Když se ohlídnu zpátky, uvědomuju si jednu věc: celé to uteklo neskutečně rychle a máme toho spolu prožito už tak moc, až je to neuvěřitelné. Od našich začátků, přes výročí a dárky od srdce, až po tenhle večer. Jsem neskutečně vděčný za každou jednu vteřinu, kterou spolu trávíme. Za tvůj smích, za tvoji podporu, za to, jaká jsi, a za to, že tě můžu mít po svém boku. Děkuju ti za tenhle rok, za tenhle čas strávený spolu a hlavně za tebe. Všechno nejlepší k Vánocům, bobiii. Vstupme do toho nového roku s úsměvem a spolu. Miluji tě. 💙",
+      ];
+      const dateFormatter = new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "long" });
+      let toastTimer;
+      let unlockTimer;
+      function unlocksAt(day) {
+        return new Date(year, 11, day, 0, 1, 0, 0);
+      }
+
+      function updateCountdown() {
+        const currentTime = new Date();
+        const nextDay = Array.from({ length: 24 }, (_, index) => index + 1)
+          .find((day) => currentTime < unlocksAt(day));
+
+        if (nextDay === undefined) {
+          countdownLabel.textContent = "Adventní překvapení";
+          countdown.textContent = "Všechna otevřena ♥";
+          countdown.removeAttribute("datetime");
+          return;
+        }
+
+        const remainingSeconds = Math.max(0, Math.ceil((unlocksAt(nextDay) - currentTime) / 1000));
+        const hours = Math.floor(remainingSeconds / 3600);
+        const minutes = Math.floor((remainingSeconds % 3600) / 60);
+        const seconds = remainingSeconds % 60;
+        countdownLabel.textContent = "Do dalšího okénka zbývá";
+        countdown.textContent = [hours, minutes, seconds]
+          .map((value) => String(value).padStart(2, "0"))
+          .join(":");
+        countdown.dateTime = `PT${remainingSeconds}S`;
+      }
+
+      function renderCalendar() {
+        const currentTime = new Date();
+        let openedCount = 0;
+        calendar.replaceChildren();
+
+        for (let day = 1; day <= 24; day++) {
+          const opened = currentTime >= unlocksAt(day);
+          const dateText = dateFormatter.format(unlocksAt(day));
+          const door = document.createElement("button");
+          door.type = "button";
+          door.className = `door${opened ? " is-open" : ""}`;
+          door.dataset.day = String(day);
+          door.setAttribute("aria-label", opened
+            ? `Otevřené okénko ${day}. prosince, zobrazit fotografii`
+            : `Zavřené okénko ${day}. prosince`);
+
+          if (opened) {
+            openedCount++;
+            const image = document.createElement("img");
+            image.className = "door-photo";
+            image.src = photoFiles[day - 1];
+            image.alt = `Vzpomínka z ${dateText}`;
+            image.loading = "lazy";
+            door.append(image);
+          } else {
+            const symbol = document.createElement("span");
+            symbol.className = "door-symbol";
+            symbol.setAttribute("aria-hidden", "true");
+            symbol.textContent = "✦";
+            door.append(symbol);
+
+            const bow = document.createElement("span");
+            bow.className = "door-bow";
+            bow.setAttribute("aria-hidden", "true");
+            door.append(bow);
+          }
+
+          const number = document.createElement("span");
+          number.className = "door-number";
+          number.textContent = String(day);
+          door.append(number);
+          calendar.append(door);
+        }
+
+        progressLabel.textContent = `Otevřeno ${openedCount} z 24`;
+        progressFill.style.width = `${(openedCount / 24) * 100}%`;
+        progressTrack.setAttribute("aria-valuenow", String(openedCount));
+      }
+
+      function scheduleNextUnlock() {
+        clearTimeout(unlockTimer);
+        const currentTime = new Date();
+        for (let day = 1; day <= 24; day++) {
+          const nextUnlock = unlocksAt(day);
+          if (nextUnlock > currentTime) {
+            unlockTimer = setTimeout(() => {
+              renderCalendar();
+              updateCountdown();
+              scheduleNextUnlock();
+            }, Math.min(nextUnlock - currentTime, 2147483647));
+            return;
+          }
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      calendar.addEventListener("click", (event) => {
+        const door = event.target.closest(".door");
+        if (!door) return;
+
+        const day = Number(door.dataset.day);
+        const unlockTime = unlocksAt(day);
+        const opened = new Date() >= unlockTime;
+        if (!opened) {
+          showToast(`Musíš počkat do ${day}. prosince.`);
+          return;
+        }
+
+        lightboxImage.src = photoFiles[day - 1];
+        lightboxImage.alt = `Vzpomínka z ${dateFormatter.format(unlockTime)}`;
+        lightboxNote.textContent = photoCaptions[day - 1];
+        lightbox.showModal();
+      });
+
+      lightbox.querySelector(".close").addEventListener("click", () => lightbox.close());
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) lightbox.close();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          renderCalendar();
+          updateCountdown();
+          scheduleNextUnlock();
+        }
+      });
+
+      setInterval(() => {
+        updateCountdown();
+        const nextDoor = calendar.querySelector(".door:not(.is-open)");
+        if (nextDoor && new Date() >= unlocksAt(Number(nextDoor.dataset.day))) {
+          renderCalendar();
+          scheduleNextUnlock();
+        }
+      }, 1000);
+
+      const snow = document.getElementById("snow");
+      for (let i = 0; i < 22; i++) {
+        const flake = document.createElement("span");
+        flake.className = "snow";
+        flake.textContent = i % 4 === 0 ? "✦" : "•";
+        flake.style.setProperty("--left", `${Math.random() * 100}%`);
+        flake.style.setProperty("--size", `${5 + Math.random() * 8}px`);
+        flake.style.setProperty("--duration", `${13 + Math.random() * 17}s`);
+        flake.style.setProperty("--delay", `${-Math.random() * 28}s`);
+        flake.style.setProperty("--drift", `${-35 + Math.random() * 70}px`);
+        snow.append(flake);
+      }
+
+      renderCalendar();
+      updateCountdown();
+      scheduleNextUnlock();
+    })();
+  </script>
+</body>
+</html>
